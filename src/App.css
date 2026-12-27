@@ -154,7 +154,7 @@ article p { margin-top: 1em; text-wrap: balance }
 }
 .triptych .canvas { flex: 1 }
 .triptych .canvas:nth-child(2) { transform: translateY(-10%) }
-header, footer {
+footer {
   position: absolute;
   z-index: 2;
   inset-inline: var(--margin);
@@ -163,9 +163,44 @@ header, footer {
   justify-content: space-between;
   pointer-events: none;
 }
-header { top: 5vh }
-h1 img { display: block; width: clamp(96px, 10.5vw, 190px); height: auto }
-header p, .hint, .index {
+/* Brass maker’s plate on the easel’s lower crossbar. */
+h1 {
+  position: absolute;
+  top: 81.55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: min(1em, 3.4cqh);
+  width: 5em;
+  padding-inline: .24em;
+  font-size: clamp(17px, 3.05cqh, 40px);
+  border-radius: .09em;
+  background:
+    repeating-linear-gradient(0deg, #6638070d 0 1px, transparent 1px 2px),
+    linear-gradient(115deg, #b47c38, #ffe2a0 29%, #e0b56d 54%, #f5d490 73%, #b57937);
+  box-shadow: inset 0 1px #fff3bf, inset 0 -1px #91541b,
+    0 0 0 1px #6b380e, 0 2px 3px #371702a8;
+  pointer-events: none;
+  transition: opacity .42s ease;
+}
+h1 img {
+  width: 3em;
+  height: auto;
+  filter: drop-shadow(0 1px 0 #fff0bcaa);
+}
+h1::before, h1::after {
+  content: '';
+  width: .15em;
+  height: .15em;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff1b1, #996025 42%, #593517 52%, #ffdf97 62%, #aa722b);
+  box-shadow: 0 0 1px 1px #70411188;
+}
+h1::after { transform: rotate(75deg) }
+.ending h1 { opacity: 0; transition: opacity .75s ease .25s }
+.hint, .index {
   font: 500 clamp(10px, .8vw, 14px)/1.4 Arial, sans-serif;
   letter-spacing: .22em;
   text-transform: uppercase;
@@ -225,23 +260,16 @@ footer p {
   .hanging .triptych { width: 9cqw }
   .painting { width: min(86cqw, 31cqh * var(--ratio)) }
   .triptych { width: min(86cqw, 52cqh) }
-  header { top: 2.5vh }
   .room { height: min(84%, 192vw) }
   .room::before { background-size: cover, min(149.25dvh, 310vw) 100% }
-  header p { font-size: 9px }
   footer { top: min(84%, 192vw); bottom: 0 }
   footer p { font-size: clamp(23px, 5vw, 38px) }
   .hint span { display: none }
 }
 @media (max-width: 520px) {
-  h1 img { width: min(24vw, 11cqh) }
-  header p { max-width: 10em; text-align: right }
   .hint { font-size: 9px; letter-spacing: .12em }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 6/5) {
-  header { top: 3vh }
-  h1 img { width: 74px }
-  header p { font-size: 8px }
   .hint span { display: none }
 }
 @media (prefers-reduced-motion: reduce) {

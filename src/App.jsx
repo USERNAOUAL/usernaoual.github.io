@@ -133,15 +133,14 @@ function App() {
     <main>
       <section className={ending ? 'gallery ending' : 'gallery'} aria-label="Exposition">
         <div className="room">
+          <h1 aria-label="N’ART — Galerie de Naoual">
+            <img src="/nart-wordmark.svg" alt="N’ART" width="310" height="64" />
+          </h1>
           {works.map((work, index) => <Painting key={work[0]} {...{ work, index, active }} />)}
         </div>
         <div className="statement" aria-hidden={!ending}>
           <About />
         </div>
-        <header>
-          <h1><img src="/nart-wordmark.svg" alt="N’ART" width="264" height="90" /></h1>
-          <p>Galerie de Naoual</p>
-        </header>
         {!ending && <footer>
           <div aria-live="polite" aria-atomic="true">
             <div className="index">{number(Math.min(active + 1, works.length))}
