@@ -1,326 +1,161 @@
-import './App.css';
-import './styles/responsive.css';
+import { useEffect, useState } from "react"
+import About from './components/About'
+import './App.css'
 
-import Menu from './components/Menu';
-import Gallery from './components/Gallery';
-import ArtworkDetail from './components/ArtworkDetail';
-import ArtworkImage from './components/ArtworkImage';
-import About from './components/About';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import AnalyticsTest from './components/AnalyticsTest';
-import AnalyticsDebugger from './components/AnalyticsDebugger';
-import { getAssetPath } from './utils/assetUtils';
-import { initGA, trackPageView } from './utils/analytics';
-import { 
-  useSessionTracking, 
-  usePerformanceTracking, 
-  useErrorTracking 
-} from './hooks/useAnalytics';
-import { AnalyticsProvider } from './contexts/AnalyticsContext';
+// Crop coordinates on a 300 × 340 preview of each square photograph.
+// Keep the original JPEGs intact, including the spaces between triptych panels.
+const works = [
+  ['majorelle', 'Jardin Majorelle', 'Porte bleue sous les branches d’un arbre', [80, 72, 137, 197]],
+  ['bateau', 'Navigation', 'Voilier sur une mer sombre sous un ciel rouge et or', [62, 105, 175, 130]],
+  ['yellow_flower', 'Fleur dorée', 'Grandes fleurs jaunes vues au ras du sol sur fond de ciel bleu', [87, 71, 125, 199]],
+  ['abstrait', 'Abstraction moderne', 'Plans bleus et ivoire traversés de lignes noires', [62, 114, 174, 114]],
+  ['vase_bleu', 'Vase azur', 'Branches fleuries dans un vase bleu sur une table drapée de rouge', [89, 72, 116, 196]],
+  ['beach', 'Plage sereine', 'Vagues vertes ourlées d’écume sur le sable rouge', [88, 72, 128, 197]],
+  ['montagne', 'Paysage montagnard', 'Reflets de sommets bleutés dans un lac', [63, 99, 174, 140]],
+  ['fenetre', 'Fenêtre sur l’art', 'Fenêtre aux rideaux rouges et branche de fleurs roses', [66, 71, 171, 196]],
+  ['oiseaux', 'Envol', 'Silhouettes d’oiseaux parmi des touches jaunes, noires et vertes', [93, 126, 112, 84]],
+  ['fleurs_jaune', 'Bouquet lumineux', 'Fleurs jaunes sur une branche courbe sur fond noir', [83, 71, 132, 198]],
+  ['la_ghaleb', 'Calligraphie arabe', 'Lettres arabes dorées sur fond noir étoilé', [63, 113, 173, 112]],
+  ['boujie', 'Élégance', 'Flamme d’une bougie sous un paysage crépusculaire', [88, 71, 123, 198]],
+  ['collection', 'Collection privée', 'Triptyque de formes géométriques vertes, brunes et crème', [63, 132, 55, 96], [123, 113, 55, 94], [184, 135, 54, 93]],
+  ['vase', 'Nature morte', 'Vase transparent et petites fleurs jaunes sur fond bleu pâle', [100, 94, 98, 152]],
+  ['dessin_gibli', 'Inspiration Ghibli', 'Personnage en robe rouge et chapeau de paille face au paysage', [93, 93, 113, 132]],
+  ['coucher_soleil', 'Coucher de soleil', 'Palmiers et oiseaux en silhouette devant le soleil couchant', [66, 107, 151, 127]],
+]
 
-import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+const number = n => String(n).padStart(2, '0')
 
-// Import des polices Google Fonts.
-const fontLink = document.createElement('link');
-fontLink.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;600;700&family=Roboto:wght@300;400;500;600;700&display=swap';
-fontLink.rel = 'stylesheet';
-if (!document.head.querySelector(`link[href="${fontLink.href}"]`)) {
-  document.head.appendChild(fontLink);
-}
-
-// Composant pour tracker les changements de page
-function AnalyticsTracker() {
-  const location = useLocation();
-
-  useEffect(() => {
-    // Tracker chaque changement de page
-    trackPageView(window.location.href, document.title);
-  }, [location]);
-
-  return null;
+function Painting({ work, index, active }) {
+  const [file, title, alt, ...panels] = work
+  const [, , w, h] = panels[0]
+  const ratio = (w / 300) / (h / 340)
+  const slot = Math.floor(index / 2)
+  const frame = (
+    <div className={panels.length > 1 ? 'triptych' : 'painting'}>
+      {panels.map(([x, y, width, height], i) => (
+        <div className="canvas" key={x}>
+          <img src={`/artworks/${file}.jpg`} alt={i ? '' : alt}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
+            style={{ width: 30000 / width + '%', height: 34000 / height + '%',
+              left: -100 * x / width + '%', top: -100 * y / height + '%' }} />
+        </div>
+      ))}
+    </div>
+  )
+  return (
+    <div className="work" style={{
+      '--side': index % 2 ? 1 : -1,
+      '--column': slot % 2,
+      '--row': Math.floor(slot / 2),
+      '--compact-column': slot % 3,
+      '--compact-row': Math.floor(slot / 3),
+      '--ratio': ratio,
+    }}>
+      <a className={index === active ? 'displayed' : 'hanging'} href={`#${file}`} aria-label={title}
+        aria-current={index === active ? 'true' : undefined}>
+        {frame}
+      </a>
+    </div>
+  )
 }
 
 function App() {
-  const [showMessages, setShowMessages] = useState(false);
-  const [interests, setInterests] = useState([]);
-  const [artworks, setArtworks] = useState([]);
+  const [active, setActive] = useState(0)
+  const ending = active === works.length
 
-  // Hooks Analytics
-  const { incrementPageView, incrementInteraction } = useSessionTracking();
-  usePerformanceTracking();
-  useErrorTracking();
-
-  // Initialiser Google Analytics au chargement de l'app
   useEffect(() => {
-    initGA();
-  }, []);
-
-  // Get basename from Vite config for consistency
-  const basename = '/';
+    const stops = [...document.querySelectorAll('.stop')]
+    function update() {
+      const index = Math.round(window.scrollY / stops[0].getBoundingClientRect().height)
+      const next = Math.min(works.length, Math.max(0, index))
+      setActive(next)
+    }
+    function step(direction) {
+      const index = Math.round(window.scrollY / stops[0].getBoundingClientRect().height)
+      stops[index + direction]?.scrollIntoView()
+    }
+    // A small wheel notch otherwise snaps back to the same full-height stop.
+    // Group the trailing events from a single trackpad gesture.
+    let delta = 0
+    let lastWheel = 0
+    let lastStep = -Infinity
+    function wheel(event) {
+      if (event.ctrlKey || event.metaKey || !event.cancelable) return
+      event.preventDefault()
+      const now = performance.now()
+      const movement = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+        ? event.deltaX : event.deltaY
+      if (now - lastWheel > 150 || movement * delta < 0) delta = 0
+      lastWheel = now
+      if (now - lastStep < 550) return
+      delta += movement * (event.deltaMode ? 30 : 1)
+      if (Math.abs(delta) >= 30) {
+        step(Math.sign(delta))
+        lastStep = now
+        delta = 0
+      }
+    }
+    function keydown(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.key === 'ArrowRight') step(1)
+      if (event.key === 'ArrowLeft') step(-1)
+    }
+    let start
+    function touchStart(event) {
+      start = event.touches.length === 1 ? event.touches[0] : null
+    }
+    function touchEnd(event) {
+      if (!start) return
+      const end = event.changedTouches[0]
+      const dx = start.clientX - end.clientX
+      if (Math.abs(dx) > Math.max(40, Math.abs(start.clientY - end.clientY) * 1.5)) {
+        step(Math.sign(dx))
+      }
+    }
+    update()
+    window.addEventListener('scroll', update)
+    window.addEventListener('resize', update)
+    window.addEventListener('keydown', keydown)
+    window.addEventListener('wheel', wheel, { passive: false })
+    window.addEventListener('touchstart', touchStart, { passive: true })
+    window.addEventListener('touchend', touchEnd)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      window.removeEventListener('keydown', keydown)
+      window.removeEventListener('wheel', wheel)
+      window.removeEventListener('touchstart', touchStart)
+      window.removeEventListener('touchend', touchEnd)
+    }
+  }, [])
 
   return (
-    <AnalyticsProvider>
-      <Router basename={basename}>
-        <div>
-          <AnalyticsTracker />
-          <Menu />
-        
-        <Routes>
-          <Route 
-            path="/" 
-            element={
-              <>
-                {/* Section Hero inspirée - Style artistique */}
-                <div className="hero-section" style={{
-                  position: 'relative',
-                  height: '80vh',
-                  minHeight: '400px',
-                  maxHeight: '800px',
-                  width: '100%',
-                  backgroundImage: `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.4)), url("${getAssetPath('art-background.jpg')}")`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center center',
-                  backgroundRepeat: 'no-repeat',
-                  backgroundAttachment: 'fixed',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  textAlign: 'center',
-                  margin: '0',
-                  borderRadius: '0 0 50px 50px',
-                  overflow: 'hidden',
-                  boxSizing: 'border-box',
-                  paddingTop: '1rem',
-                  paddingBottom: '3rem'
-                }}>
-                  {/* Effet de particules artistiques */}
-                  <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    background: 'radial-gradient(circle at 20% 30%, rgba(161, 60, 47, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(161, 60, 47, 0.08) 0%, transparent 50%)',
-                    pointerEvents: 'none'
-                  }}></div>
-                  
-                  {/* Logo centré avec effet glassmorphism */}
-                  <div className="hero-logo" style={{
-                    background: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(15px)',
-                    borderRadius: '50%',
-                    padding: window.innerWidth <= 768 ? '1.5rem' : '2.5rem',
-                    marginBottom: '1rem',
-                    marginTop: '0rem',
-                    border: '1px solid rgba(255, 255, 255, 0.25)',
-                    boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)',
-                    position: 'relative',
-                    zIndex: 3,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    <img 
-                      src={getAssetPath('nart-logo.png')} 
-                      alt="Logo N'ART" 
-                      style={{
-                        height: window.innerWidth <= 768 ? '80px' : '140px',
-                        width: window.innerWidth <= 768 ? '80px' : '140px',
-                        filter: 'brightness(1.2) contrast(1.1) drop-shadow(0 4px 20px rgba(255, 255, 255, 0.3))',
-                        transition: 'transform 0.4s ease',
-                        objectFit: 'contain'
-                      }}
-                      onMouseOver={(e) => e.target.style.transform = 'scale(1.1) rotate(5deg)'}
-                      onMouseOut={(e) => e.target.style.transform = 'scale(1) rotate(0deg)'}
-                    />
-                  </div>
-                  
-                  {/* Message principal inspirant */}
-                  <div className="hero-content" style={{
-                    maxWidth: '900px',
-                    width: '100%',
-                    padding: window.innerWidth <= 768 ? '0 1rem' : '0 2rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                    position: 'relative',
-                    zIndex: 3
-                  }}>
-                    <h1 style={{
-                      fontSize: window.innerWidth <= 768 ? 'clamp(1.8rem, 5vw, 3rem)' : 'clamp(2.5rem, 6vw, 4.5rem)',
-                      fontFamily: "'Playfair Display', serif",
-                      fontWeight: '300',
-                      color: '#ffffff',
-                      marginBottom: window.innerWidth <= 768 ? '0.5rem' : '1rem',
-                      marginTop: window.innerWidth <= 768 ? '0' : '-1rem',
-                      letterSpacing: '0.15em',
-                      textShadow: '0 4px 25px rgba(0, 0, 0, 0.6)',
-                      lineHeight: '1.2',
-                      textAlign: 'center'
-                    }}>
-                      Créer des émotions
-                      <br />
-                      <span style={{
-                        fontWeight: '700',
-                        background: 'linear-gradient(135deg, #ffffff 0%, #f8f6f2 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text'
-                      }}>
-                        à travers l'art
-                      </span>
-                    </h1>
-                    
-                    {/* Sous-titre élégant */}
-                    <p style={{
-                      fontSize: window.innerWidth <= 768 ? 'clamp(1rem, 2.5vw, 1.3rem)' : 'clamp(1.2rem, 3vw, 1.6rem)',
-                      color: 'rgba(255, 255, 255, 0.95)',
-                      fontFamily: "'Roboto', sans-serif",
-                      fontWeight: '300',
-                      letterSpacing: '0.05em',
-                      textShadow: '0 3px 15px rgba(0, 0, 0, 0.4)',
-                      maxWidth: '700px',
-                      margin: window.innerWidth <= 768 ? '0 auto' : '-0.5rem auto 0 auto',
-                      textAlign: 'center',
-                      lineHeight: '1.4'
-                    }}>
-                      Découvrez l'authenticité de l'art véritable
-                    </p>
-                  </div>
-                  
-                  {/* Flèche descendante animée */}
-                  <div style={{
-                    position: 'absolute',
-                    bottom: window.innerWidth <= 768 ? '1.5rem' : '3rem',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    color: 'rgba(255, 255, 255, 0.85)',
-                    fontSize: window.innerWidth <= 768 ? '2rem' : '2.5rem',
-                    animation: 'bounce 2s infinite',
-                    cursor: 'pointer',
-                    zIndex: 3,
-                    textShadow: '0 2px 10px rgba(0, 0, 0, 0.5)'
-                  }}>
-                    ↓
-                  </div>
-                </div>
-
-                <Gallery 
-                  interests={interests} 
-                  setInterests={setInterests}
-                  artworks={artworks}
-                  setArtworks={setArtworks}
-                />
-              </>
-            } 
-          />
-          
-          <Route 
-            path="/artwork/:id" 
-            element={
-              <ArtworkDetail 
-                artworks={artworks}
-                interests={interests}
-                setInterests={setInterests}
-              />
-            } 
-          />
-          
-          <Route 
-            path="/artwork-image/:id" 
-            element={
-              <ArtworkImage 
-                artworks={artworks}
-              />
-            } 
-          />
-          
-          <Route 
-            path="/about" 
-            element={<About />} 
-          />
-          
-          <Route 
-            path="/contact" 
-            element={<Contact />} 
-          />
-          
-          <Route 
-            path="/analytics-test" 
-            element={<AnalyticsTest />} 
-          />
-        </Routes>
-        
-        <Footer />
-        {/* Style CSS pour l'animation */}
-        <style jsx>{`
-          @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {
-              transform: translateX(-50%) translateY(0);
-            }
-            40% {
-              transform: translateX(-50%) translateY(-10px);
-            }
-            60% {
-              transform: translateX(-50%) translateY(-5px);
-            }
-          }
-          
-          /* Force l'utilisation de Roboto pour tous les éléments */
-          * {
-            font-family: 'Roboto', sans-serif !important;
-          }
-          
-          /* Exception pour les titres qui gardent Playfair Display */
-          h1, h2, h3, .title {
-            font-family: 'Playfair Display', serif !important;
-          }
-          
-          /* Responsive pour la section hero */
-          @media (max-width: 768px) {
-            .hero-section {
-              height: 70vh !important;
-              min-height: 500px !important;
-              border-radius: 0 0 30px 30px !important;
-            }
-            
-            .hero-logo {
-              padding: 2rem !important;
-              margin-bottom: 2rem !important;
-            }
-            
-            .hero-content {
-              padding: 0 1.5rem !important;
-            }
-          }
-          
-          @media (max-width: 480px) {
-            .hero-section {
-              height: 60vh !important;
-              min-height: 450px !important;
-            }
-            
-            .hero-logo {
-              padding: 1.5rem !important;
-            }
-            
-            .hero-logo img {
-              height: 100px !important;
-              width: 100px !important;
-            }
-          }
-        `}</style>
-      </div>
-      {/* Analytics Debugger - seulement en développement */}
-      {import.meta.env.DEV && <AnalyticsDebugger />}
-    </Router>
-    </AnalyticsProvider>
-  );
+    <main>
+      <section className={ending ? 'gallery ending' : 'gallery'} aria-label="Exposition">
+        <div className="room">
+          <h1 aria-label="N’ART — Galerie de Naoual">
+            <img src="/nart-wordmark.svg" alt="N’ART" width="310" height="64" />
+          </h1>
+          {works.map((work, index) => <Painting key={work[0]} {...{ work, index, active }} />)}
+        </div>
+        <div className="statement" aria-hidden={!ending}>
+          <About />
+        </div>
+        {!ending && <footer>
+          <div aria-live="polite" aria-atomic="true">
+            <div className="index">{number(Math.min(active + 1, works.length))}
+              <i style={{ '--progress': Math.min(1, (active + 1) / works.length) }} />
+              {number(works.length)}
+            </div>
+            <p key={active}>{works[active][1]}</p>
+          </div>
+          <div className="hint">Défiler <span>pour explorer</span><i /></div>
+        </footer>}
+      </section>
+      {works.map(([file]) => <div key={file} id={file} className="stop" />)}
+      <div className="stop" />
+    </main>
+  )
 }
 
 export default App

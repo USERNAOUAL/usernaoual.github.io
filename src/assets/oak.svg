@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360">
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence baseFrequency=".005 .24" numOctaves="3" stitchTiles="stitch" result="wood"/>
+    <feTurbulence baseFrequency=".009 .024" numOctaves="3" stitchTiles="stitch"/>
+    <feDisplacementMap in="wood" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="960" height="360" fill="#c69d74"/>
+  <path fill="#fff1d6" opacity=".23" d="M0 0h520v60H0zM250 120h710v60H250zM0 240h420v60H0z"/>
+  <path fill="#773d15" opacity=".17" d="M0 60h760v60H0zM670 180h290v60H670zM120 300h840v60H120z"/>
+  <rect width="960" height="360" filter="url(#grain)" style="mix-blend-mode:overlay"/>
+  <path id="joins" stroke="#573724" opacity=".5" stroke-width="1.5" d="M0 1h960M0 60h960M0 120h960M0 180h960M0 240h960M0 300h960M520 0v60M760 60v60M250 120v60M670 180v60M420 240v60M120 300v60"/>
+  <use href="#joins" transform="translate(1 1)" style="mix-blend-mode:screen"/>
+</svg>

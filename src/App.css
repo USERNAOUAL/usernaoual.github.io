@@ -1,58 +1,277 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0;
+html { scroll-snap-type: y mandatory }
+.stop { height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always }
+.gallery {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #fff8ea, #e6caae 86%);
+  --margin: clamp(24px, 4vw, 90px);
+}
+.room {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  transition: filter .55s ease;
+}
+.room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#fff6e754, transparent 17% 72%, #f8e6cd94),
+    #dfc5ab url('/museum-wall.png') center / max(110%, 149vh) 100% no-repeat;
+  transition: opacity .42s ease;
+}
+
+/* Fade out the photographed easel while the last frame settles. */
+.ending .room::before { opacity: 0; transition: opacity .75s ease .25s }
+.ending .room { filter: blur(clamp(4px, .7vw, 14px)); transition-delay: .35s }
+.statement {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #fff9ee 10%, #fcf3e5e6 34%, #f8ebda66 76%);
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+.ending .statement { opacity: 1; transition: opacity .8s ease .4s }
+.statement article {
   text-align: center;
-  width: 100%;
-  overflow-x: hidden;
+  width: min(86vw, 29em);
+  font-size: clamp(16px, min(1.7vw, 2.8dvh), 30px);
+  line-height: 1.55;
+  transform: translateY(18px);
+  transition: transform .3s ease;
 }
-
-/* Mobile-first responsive design */
-@media (min-width: 768px) {
-  #root {
-    padding: 2rem;
+.ending article { pointer-events: auto; transform: none; transition: transform 1s ease .45s }
+article h2 {
+  font-size: 3em;
+  font-weight: normal;
+  font-style: italic;
+  letter-spacing: -.05em;
+  line-height: 1.1;
+}
+article h2::after {
+  content: '';
+  display: block;
+  width: 1em;
+  margin: .38em auto;
+  height: 1px;
+  background: #a67c48;
+}
+article p { margin-top: 1em; text-wrap: balance }
+@media (max-aspect-ratio: 6/5) {
+  .statement { padding-top: 15dvh }
+  .statement article { font-size: clamp(15px, min(4.5vw, 2.5dvh), 25px) }
+}
+@media (max-height: 620px) {
+  .statement { padding-top: 10dvh }
+  .statement article { font-size: clamp(13px, 2.45dvh, 15px); line-height: 1.35; width: min(88vw, 39em) }
+  article h2 { font-size: 2.2em }
+  article p { margin-top: .65em }
+}
+/* Each frame moves between its permanent wall position and the shelf. */
+.work {
+  --x: calc(var(--side) * (35cqw - var(--column) * 11cqw));
+  --y: calc(19cqh + var(--row) * 14cqh);
+}
+.work a {
+  position: absolute;
+  left: 50%;
+  bottom: 36.35%;
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .88s cubic-bezier(.33,.05,.22,1), z-index 0s .88s;
+}
+.work a > div {
+  transition: width .88s cubic-bezier(.33,.05,.22,1),
+    padding .88s ease, gap .88s ease, box-shadow .6s ease,
+    filter .5s ease, transform .25s ease;
+}
+.displayed {
+  z-index: 3;
+  transform: translate(-50%, 0);
+  cursor: default;
+}
+.work a.displayed, .work a.displayed > div { transition-delay: .18s }
+.work a.displayed { transition-property: transform }
+.hanging {
+  z-index: 0;
+  transform: translate(calc(-50% + var(--x)), calc(50% + var(--y) - 63.65cqh));
+}
+/* Keep a generous touch target around smaller frames. */
+.hanging::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10.6cqw;
+  height: 13.6cqh;
+  transform: translate(-50%, -50%);
+}
+.hanging > div {
+  width: min(9.6cqw, 11.6cqh * var(--ratio));
+  border: clamp(2px, .42cqh, 6px) ridge #936338;
+  padding: .18cqh;
+  background: #d3a062;
+  outline: 1px solid #623a1e;
+  box-shadow: 1px 3px 4px #40231488, 2px 6px 10px #50301744;
+  filter: blur(clamp(.7px, .17cqh, 2.3px)) saturate(.72) sepia(.16);
+}
+.hanging .triptych { width: 9.6cqw; gap: .18cqh; padding-top: 1cqh }
+.hanging:focus-visible > div { filter: none; transform: scale(1.09) }
+@media (hover: hover) {
+  .hanging:hover > div { filter: none; transform: scale(1.09) }
+}
+.painting, .triptych {
+  width: min(86cqw, 46cqh * var(--ratio));
+  padding: clamp(3px, .55cqh, 9px);
+  border: 1px solid #342015;
+  background: linear-gradient(118deg, #c59c5e, #694225 35%, #b78a51 70%, #5e381b);
+  box-shadow: inset 0 0 0 1px #e1b97980, 2px 2px 0 #462615,
+    4px 1px 0 #674126, 6px 6px 8px #2b170a45, 2px 3px 4px #180d0866;
+}
+.canvas {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+}
+.canvas img { position: absolute }
+.canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 1px 2px 5px #27180480;
+  background: linear-gradient(112deg, #fff5d712, transparent 50%);
+}
+.triptych {
+  width: min(86cqw, 77cqh);
+  display: flex;
+  gap: 1cqh;
+  padding: 5cqh 1cqh 1cqh;
+  background: #f3ead9;
+}
+.triptych .canvas { flex: 1 }
+.triptych .canvas:nth-child(2) { transform: translateY(-10%) }
+footer {
+  position: absolute;
+  z-index: 2;
+  inset-inline: var(--margin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+/* Brass maker’s plate on the easel’s lower crossbar. */
+h1 {
+  position: absolute;
+  top: 81.55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: min(1em, 3.4cqh);
+  width: 5em;
+  padding-inline: .24em;
+  font-size: clamp(17px, 3.05cqh, 40px);
+  border-radius: .09em;
+  background:
+    repeating-linear-gradient(0deg, #6638070d 0 1px, transparent 1px 2px),
+    linear-gradient(115deg, #b47c38, #ffe2a0 29%, #e0b56d 54%, #f5d490 73%, #b57937);
+  box-shadow: inset 0 1px #fff3bf, inset 0 -1px #91541b,
+    0 0 0 1px #6b380e, 0 2px 3px #371702a8;
+  pointer-events: none;
+  transition: opacity .42s ease;
+}
+h1 img {
+  width: 3em;
+  height: auto;
+  filter: drop-shadow(0 1px 0 #fff0bcaa);
+}
+h1::before, h1::after {
+  content: '';
+  width: .15em;
+  height: .15em;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff1b1, #996025 42%, #593517 52%, #ffdf97 62%, #aa722b);
+  box-shadow: 0 0 1px 1px #70411188;
+}
+h1::after { transform: rotate(75deg) }
+.ending h1 { opacity: 0; transition: opacity .75s ease .25s }
+.hint, .index {
+  font: 500 clamp(10px, .8vw, 14px)/1.4 Arial, sans-serif;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+footer { bottom: 6vh }
+footer p {
+  margin-top: .28em;
+  font-size: min(3.1vw, 5vh);
+  font-style: italic;
+  letter-spacing: -.04em;
+  animation: reveal .6s ease both;
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px) }
+}
+.index, .hint { display: flex; align-items: center }
+.index { gap: 1em; letter-spacing: .12em }
+.index i { height: 1px; width: 8em; background: #2e1b1145 }
+.index i::after {
+  content: '';
+  display: block;
+  background: currentColor;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+  transition: transform .6s ease;
+}
+.hint { gap: .5em }
+.hint i {
+  width: 1px;
+  height: 32px;
+  margin-left: 1em;
+  background: currentColor;
+  position: relative;
+}
+.hint i::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+@media (min-aspect-ratio: 6/5) {
+  .work a > div { max-width: 35cqw }
+}
+@media (max-aspect-ratio: 6/5) {
+  .work {
+    --x: calc(var(--side) * (44cqw - var(--compact-column) * 11cqw));
+    --y: calc(13cqh + var(--compact-row) * 7.6cqh);
   }
+  .hanging::after { height: 7.6cqh }
+  .hanging > div { width: min(9cqw, 6cqh * var(--ratio)) }
+  .hanging .triptych { width: 9cqw }
+  .painting { width: min(86cqw, 31cqh * var(--ratio)) }
+  .triptych { width: min(86cqw, 52cqh) }
+  .room { height: min(84%, 192vw) }
+  .room::before { background-size: cover, min(149.25dvh, 310vw) 100% }
+  footer { top: min(84%, 192vw); bottom: 0 }
+  footer p { font-size: clamp(23px, 5vw, 38px) }
+  .hint span { display: none }
 }
-
-@media (max-width: 767px) {
-  #root {
-    padding: 0;
-    margin: 0;
-  }
+@media (max-width: 520px) {
+  .hint { font-size: 9px; letter-spacing: .12em }
 }
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .hint span { display: none }
 }
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
-}
-
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
 }
