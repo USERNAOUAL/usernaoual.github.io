@@ -25,12 +25,14 @@ const works = [
 
 const number = n => String(n).padStart(2, '0')
 
-function Painting({ work, index, active }) {
+function Painting({ work, index, active, hanging }) {
   const [file, title, alt, ...panels] = work
   const [, , w, h] = panels[0]
   const ratio = (w / 300) / (h / 340)
   return (
-    <figure className={index === active ? 'on' : index < active ? 'before' : 'after'}
+    <figure className={index === active ? 'on' : hanging ? 'hanging' : 'away'}
+      style={{ '--side': index % 2 ? 1 : -1,
+        '--scale': panels.length > 1 || ratio > 1 ? .215 : .32 }}
       aria-hidden={active !== index} aria-label={title}>
       <div className={panels.length > 1 ? 'triptych' : 'painting'} style={{ '--ratio': ratio }}>
         {panels.map(([x, y, width, height], i) => (
@@ -47,14 +49,23 @@ function Painting({ work, index, active }) {
 }
 
 function App() {
-  const [active, setActive] = useState(0)
+  const [{ active, wall }, setGallery] = useState({ active: 0, wall: [null, null] })
   const ending = active === works.length
 
   useEffect(() => {
     const stops = [...document.querySelectorAll('.stop')]
     function update() {
       const index = Math.round(window.scrollY / stops[0].getBoundingClientRect().height)
-      setActive(Math.min(works.length, Math.max(0, index)))
+      const next = Math.min(works.length, Math.max(0, index))
+      setGallery(previous => {
+        if (previous.active === next) return previous
+        // Alternate wall positions. Revisiting a canvas lifts it off its hook.
+        const wall = previous.wall.map(id => id === next ? null : id)
+        if (previous.active < works.length) {
+          wall[previous.active % 2] = previous.active
+        }
+        return { active: next, wall }
+      })
     }
     function step(direction) {
       const index = Math.round(window.scrollY / stops[0].getBoundingClientRect().height)
@@ -119,7 +130,7 @@ function App() {
     <main>
       <section className="gallery" aria-label="Exposition">
         <div className="room">
-          {works.map((work, index) => <Painting key={work[0]} {...{ work, index, active }} />)}
+          {works.map((work, index) => <Painting key={work[0]} hanging={wall.includes(index)} {...{ work, index, active }} />)}
           <div className={ending ? 'statement on' : 'statement after'} aria-hidden={!ending}>
             <About />
           </div>

@@ -28,14 +28,43 @@ figure, .statement {
   display: flex;
   justify-content: center;
   pointer-events: none;
-  transition: transform 650ms cubic-bezier(.45,0,.4,1), opacity 380ms ease;
+  --offset: max(21cqw, 31cqh);
+  --lift: -23cqh;
+  --blur: clamp(5px, 1cqh, 13px);
+  --recede: translate(calc(var(--side) * var(--offset)), calc(50% + var(--lift))) scale(var(--scale));
 }
-.before { transform: translate(-32%, -4%) rotate(-3deg); opacity: 0 }
-.after { transform: translate(32%, -4%) rotate(3deg); opacity: 0 }
+.hanging, .away {
+  transform: var(--recede);
+  filter: blur(var(--blur)) saturate(.68) sepia(.24) contrast(.86);
+  opacity: .9;
+  transition: transform 1.05s cubic-bezier(.27,.64,.2,1),
+    filter .8s ease .14s, opacity .65s ease;
+}
+.hanging { z-index: 1 }
+.away {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .38s ease, visibility 0s .38s;
+}
+.after {
+  opacity: 0;
+  transform: translate(26%, -5%) scale(.8);
+  transition: opacity .35s ease, transform .6s ease;
+}
 .on {
-  transition: transform 950ms cubic-bezier(.18,.77,.21,1) 90ms, opacity 580ms ease 160ms;
-  z-index: 1;
+  z-index: 2;
   pointer-events: auto;
+  transform: translate(0, 0) scale(1);
+  transition: transform 1s cubic-bezier(.22,.69,.22,1) .13s,
+    filter .62s ease .12s, opacity .3s ease .12s;
+}
+figure > div {
+  transition: box-shadow .75s ease, outline-color .75s ease;
+  outline: 1.15cqh solid transparent;
+}
+.hanging > div {
+  outline-color: #8b5a31;
+  box-shadow: 0 0 0 1.7cqh #b88d4c, 1cqh 2.4cqh 2cqh 1.5cqh #35160466;
 }
 .painting, .triptych, article {
   width: min(86cqw, 46cqh * var(--ratio));
@@ -134,7 +163,19 @@ footer p {
   border-width: 0 1px 1px 0;
   transform: rotate(45deg);
 }
+@media (min-aspect-ratio: 6/5) {
+  .painting, .triptych { max-width: 52cqw }
+}
 @media (max-aspect-ratio: 6/5) {
+  figure {
+    --offset: 30cqw;
+    --lift: -47.5cqh;
+    --blur: 5px;
+    --recede: translate(calc(var(--side) * var(--offset)), calc(50% + var(--lift))) scale(.24);
+  }
+  .painting { width: min(86cqw, 41cqh * var(--ratio)) }
+  .triptych { width: min(86cqw, 66cqh) }
+  header { top: 2.5vh }
   .room { height: min(84%, 192vw); background-size: min(149.25dvh, 310vw) 100% }
   header p { font-size: 9px }
   footer { top: min(84%, 192vw); bottom: 0 }
