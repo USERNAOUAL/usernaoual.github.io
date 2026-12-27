@@ -51,14 +51,10 @@ function Painting({ work, index, active }) {
       '--compact-row': Math.floor(slot / 3),
       '--ratio': ratio,
     }}>
-      <a className="hanging" href={`#${file}`} aria-label={title}
+      <a className={index === active ? 'displayed' : 'hanging'} href={`#${file}`} aria-label={title}
         aria-current={index === active ? 'true' : undefined}>
         {frame}
       </a>
-      <figure className={index === active ? 'on' : 'away'}
-        aria-hidden={active !== index} aria-label={title}>
-        {frame}
-      </figure>
     </div>
   )
 }

@@ -21,7 +21,7 @@ html { scroll-snap-type: y mandatory }
 }
 
 /* The support in museum-wall.png is at y=598 on a 941px high photograph. */
-figure, .statement {
+.statement {
   position: absolute;
   bottom: 36.35%;
   width: 100%;
@@ -29,21 +29,44 @@ figure, .statement {
   justify-content: center;
   pointer-events: none;
 }
-/* Share the wall coordinates with the canvas travelling to the easel. */
+/* Each frame moves between its permanent wall position and the shelf. */
 .work {
   --x: calc(var(--side) * (35cqw - var(--column) * 11cqw));
   --y: calc(19cqh + var(--row) * 14cqh);
 }
-.hanging {
+.work a {
   position: absolute;
-  left: calc(50% + var(--x));
-  top: var(--y);
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
+  left: 50%;
+  bottom: 36.35%;
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .88s cubic-bezier(.33,.05,.22,1), z-index 0s .88s;
+}
+.work a > div {
+  transition: width .88s cubic-bezier(.33,.05,.22,1),
+    padding .88s ease, gap .88s ease, box-shadow .6s ease,
+    filter .5s ease, transform .25s ease;
+}
+.displayed {
+  z-index: 3;
+  transform: translate(-50%, 0);
+  cursor: default;
+}
+.work a.displayed, .work a.displayed > div { transition-delay: .18s }
+.work a.displayed { transition-property: transform }
+.hanging {
+  z-index: 0;
+  transform: translate(calc(-50% + var(--x)), calc(50% + var(--y) - 63.65cqh));
+}
+/* Keep a generous touch target around smaller frames. */
+.hanging::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
   width: 10.6cqw;
   height: 13.6cqh;
-  -webkit-tap-highlight-color: transparent;
+  transform: translate(-50%, -50%);
 }
 .hanging > div {
   width: min(9.6cqw, 11.6cqh * var(--ratio));
@@ -53,21 +76,11 @@ figure, .statement {
   outline: 1px solid #623a1e;
   box-shadow: 1px 3px 4px #40231488, 2px 6px 10px #50301744;
   filter: blur(clamp(.7px, .17cqh, 2.3px)) saturate(.72) sepia(.16);
-  transition: filter .35s ease, transform .35s ease;
 }
 .hanging .triptych { width: 9.6cqw; gap: .18cqh; padding-top: 1cqh }
-.hanging[aria-current] > div { outline: 2px solid #ffebaf }
 .hanging:focus-visible > div { filter: none; transform: scale(1.09) }
 @media (hover: hover) {
   .hanging:hover > div { filter: none; transform: scale(1.09) }
-}
-.away {
-  transform: translate(var(--x), calc(50% + var(--y) - 63.65cqh)) scale(.25);
-  filter: blur(5px) saturate(.76);
-  opacity: 0;
-  visibility: hidden;
-  transition: transform .95s cubic-bezier(.27,.64,.2,1),
-    filter .7s ease .14s, opacity .28s ease .56s, visibility 0s .95s;
 }
 .after {
   opacity: 0;
@@ -179,14 +192,14 @@ footer p {
   transform: rotate(45deg);
 }
 @media (min-aspect-ratio: 6/5) {
-  figure > div, article { max-width: 35cqw }
+  .work a > div, article { max-width: 35cqw }
 }
 @media (max-aspect-ratio: 6/5) {
   .work {
     --x: calc(var(--side) * (44cqw - var(--compact-column) * 11cqw));
     --y: calc(13cqh + var(--compact-row) * 7.6cqh);
   }
-  .hanging { height: 7.6cqh }
+  .hanging::after { height: 7.6cqh }
   .hanging > div { width: min(9cqw, 6cqh * var(--ratio)) }
   .hanging .triptych { width: 9cqw }
   .painting { width: min(86cqw, 31cqh * var(--ratio)) }
