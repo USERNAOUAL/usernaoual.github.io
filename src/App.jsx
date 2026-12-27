@@ -131,27 +131,27 @@ function App() {
 
   return (
     <main>
-      <section className="gallery" aria-label="Exposition">
+      <section className={ending ? 'gallery ending' : 'gallery'} aria-label="Exposition">
         <div className="room">
           {works.map((work, index) => <Painting key={work[0]} {...{ work, index, active }} />)}
-          <div className={ending ? 'statement on' : 'statement after'} aria-hidden={!ending}>
-            <About />
-          </div>
+        </div>
+        <div className="statement" aria-hidden={!ending}>
+          <About />
         </div>
         <header>
           <h1><img src="/nart-wordmark.svg" alt="N’ART" width="264" height="90" /></h1>
           <p>Galerie de Naoual</p>
         </header>
-        <footer>
-          <div aria-live="polite" aria-atomic="true" key={ending ? 'about' : 'art'}>
+        {!ending && <footer>
+          <div aria-live="polite" aria-atomic="true">
             <div className="index">{number(Math.min(active + 1, works.length))}
               <i style={{ '--progress': Math.min(1, (active + 1) / works.length) }} />
               {number(works.length)}
             </div>
-            <p key={active}>{ending ? 'Naoual' : works[active][1]}</p>
+            <p key={active}>{works[active][1]}</p>
           </div>
-          {!ending && <div className="hint">Défiler <span>pour explorer</span><i /></div>}
-        </footer>
+          <div className="hint">Défiler <span>pour explorer</span><i /></div>
+        </footer>}
       </section>
       {works.map(([file]) => <div key={file} id={file} className="stop" />)}
       <div className="stop" />
