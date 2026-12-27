@@ -1,247 +1,158 @@
-.room {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
+html { scroll-snap-type: y mandatory }
+.stop { height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always }
+.gallery {
+  position: fixed;
+  inset: 0;
   overflow: hidden;
-  --unit: min(1vw, 1.65svh);
-  --gap: calc(5 * var(--unit));
-  isolation: isolate;
-  background:
-    linear-gradient(90deg, #342c221c, transparent 22% 78%, #342c221c),
-    linear-gradient(#afa999, #cdc7ba 23%, #d7d1c5 64%, #aba495 87%);
+  background: #f5eee2;
+  --margin: clamp(24px, 4vw, 90px);
+}
+.room {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  background: #dfc5ab url('/museum.png') center / max(100%, 149vh) 100% no-repeat;
 }
 .room::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('./assets/plaster.svg');
-  opacity: .14;
-  mix-blend-mode: soft-light;
+  background: linear-gradient(#fff6e754, transparent 17% 72%, #f8e6cd94);
+}
+
+/* The support in museum.png is at y=598 on a 941px high photograph. */
+figure, .statement {
+  position: absolute;
+  bottom: 36.35%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
   pointer-events: none;
+  transition: transform 650ms cubic-bezier(.45,0,.4,1), opacity 380ms ease;
 }
-header, .hint, figcaption span {
-  font: 500 11px/1.3 Arial, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: .24em;
-}
-header {
+.before { transform: translate(-32%, -4%) rotate(-3deg); opacity: 0 }
+.after { transform: translate(32%, -4%) rotate(3deg); opacity: 0 }
+.on {
+  transition: transform 950ms cubic-bezier(.18,.77,.21,1) 90ms, opacity 580ms ease 160ms;
   z-index: 1;
-  position: absolute;
-  inset: 5vh 4.7vw auto;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  pointer-events: auto;
 }
-h1 { width: clamp(94px, 10.5vw, 190px) }
-h1 img { display: block; width: 100%; height: auto }
-.counter {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 12px;
-  letter-spacing: .1em;
-  font-variant-numeric: tabular-nums;
-  color: #665f54;
-}
-.counter span { color: #211e19 }
-.counter i {
-  width: 7vw;
-  height: 1px;
-  background: #29241e40;
-}
-.counter i::after {
-  content: '';
-  display: block;
-  background: #29241e;
-  width: calc(6% + 94% * var(--progress));
-  height: 100%;
-}
-.wall {
-  position: absolute;
-  top: 45%;
-  display: flex;
-  width: max-content;
-  height: 0;
-  gap: var(--gap);
-  align-items: center;
-  padding-inline: max(5vw, calc(50vw - 45 * var(--unit))) 15vw;
-}
-figure {
-  position: relative;
-  width: calc(26 * var(--unit) * var(--ratio) + 2.4 * var(--unit));
-}
-figure:first-child, figure:nth-child(3) { width: calc(21 * var(--unit)) }
-figure:nth-child(2) { width: calc(38 * var(--unit)) }
-/* Pool of light cast by a ceiling spot, aligned with its painting. */
-figure::before, article::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: calc(100% + 21 * var(--unit));
-  height: 101svh;
-  background: radial-gradient(ellipse 50% 50% at center,
-    #fffdf3f5 18%, #fffbeece 50%, #fff9e887 69%, #fff9e829 85%, transparent);
-}
-article { position: relative }
-.frames { display: flex; gap: 1vw }
-.frame {
-  flex: 1;
-  padding: calc(1.05 * var(--unit));
-  background: #f7f2e7;
-  border: max(4px, calc(.52 * var(--unit))) solid;
-  border-color: #9c7951 #503723 #382316 #795734;
-  outline: 1px solid #2e2016;
-  box-shadow:
-    inset 0 0 0 1px #b19a65,
-    inset 0 2px 6px #40260947,
-    0 2px #4c3522,
-    0 4px #302116,
-    0 5px 3px #20130bc9,
-    1px 10px 7px -2px #2c201377,
-    2px 21px 17px -6px #40301b59,
-    0 30px 32px -10px #40301b29;
+.painting, .triptych, article {
+  width: min(86cqw, 46cqh * var(--ratio));
+  padding: clamp(3px, .55cqh, 9px);
+  border: 1px solid #342015;
+  background: linear-gradient(118deg, #c59c5e, #694225 35%, #b78a51 70%, #5e381b);
+  box-shadow: inset 0 0 0 1px #e1b97980, 2px 2px 0 #462615,
+    4px 1px 0 #674126, 6px 6px 8px #2b170a45, 2px 3px 4px #180d0866;
 }
 .canvas {
   position: relative;
-  overflow: hidden;
   aspect-ratio: var(--ratio);
+  overflow: hidden;
 }
+.canvas img { position: absolute }
 .canvas::after {
   content: '';
   position: absolute;
   inset: 0;
-  box-shadow: inset 1px 2px 4px #27180466;
+  box-shadow: inset 1px 2px 5px #27180480;
+  background: linear-gradient(112deg, #fff5d712, transparent 50%);
 }
-.canvas img { position: absolute }
-.triptych { width: calc(46 * var(--unit)) }
-.triptych .frame { padding: 0 }
-.triptych .frame:nth-child(2) { transform: translateY(-18%) }
-figcaption {
+.triptych {
+  width: min(86cqw, 77cqh);
+  display: flex;
+  gap: 1cqh;
+  padding: 5cqh 1cqh 1cqh;
+  background: #f3ead9;
+}
+.triptych .canvas { flex: 1 }
+.triptych .canvas:nth-child(2) { transform: translateY(-10%) }
+article {
+  width: min(86cqw, 55cqh);
+  background: #fcf6e8;
+  padding: 3.5cqh;
+  font-size: clamp(14px, 2.1cqh, 25px);
+  line-height: 1.4;
+}
+article p { margin-top: .8em }
+h2 { font-weight: normal; font-size: 1.9em; letter-spacing: -.04em }
+header, footer {
   position: absolute;
-  top: calc(100% + clamp(18px, 3.6vh, 42px));
-  width: 100%;
+  z-index: 2;
+  inset-inline: var(--margin);
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-size: clamp(17px, 1.5vw, 28px);
+  justify-content: space-between;
+  pointer-events: none;
+}
+header { top: 5vh }
+h1 img { display: block; width: clamp(96px, 10.5vw, 190px); height: auto }
+header p, .hint, .index {
+  font: 500 clamp(10px, .8vw, 14px)/1.4 Arial, sans-serif;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+footer { bottom: 6vh }
+footer p {
+  margin-top: .28em;
+  font-size: min(3.1vw, 5vh);
   font-style: italic;
+  letter-spacing: -.04em;
+  animation: reveal .6s ease both;
 }
-figcaption span {
-  font-size: 10px;
-  letter-spacing: .09em;
-  border-right: 1px solid #87796988;
-  padding-right: 12px;
-  color: #64594c;
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px) }
 }
-.floor {
-  position: absolute;
-  inset: 87% 0 0;
-  background: #b59573;
-  box-shadow: 0 -3vh 4vh #34271226;
-}
-.floor::before {
-  content: '';
-  position: absolute;
-  inset: 0 -10%;
-  transform-origin: top;
-  transform: perspective(42vh) rotateX(68deg) scaleY(2);
-  background: url('./assets/oak.svg') repeat;
-  background-size: 48vh auto;
-}
-.floor::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(#26170891, transparent 22%, #fff7e841),
-    linear-gradient(90deg, #29170330, #fff5df55 49%, #29170330);
-  box-shadow: 0 -2px 2px #2e2016, 0 -5px #483f32, 0 -2.4vh #b5aea0,
-    0 calc(-2.4vh - 1px) #eee8d8, 0 calc(-2.4vh - 3px) 2px #52463366;
-}
-.hint {
-  position: absolute;
-  bottom: 4.5%;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  font-size: 10px;
-  letter-spacing: .21em;
-}
-.hint i { width: 52px; height: 1px; background: currentColor }
-.hint i::after {
+.index, .hint { display: flex; align-items: center }
+.index { gap: 1em; letter-spacing: .12em }
+.index i { height: 1px; width: 8em; background: #2e1b1145 }
+.index i::after {
   content: '';
   display: block;
-  margin-left: auto;
-  width: 7px;
-  height: 7px;
+  background: currentColor;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+  transition: transform .6s ease;
+}
+.hint { gap: .5em }
+.hint i {
+  width: 1px;
+  height: 32px;
+  margin-left: 1em;
+  background: currentColor;
+  position: relative;
+}
+.hint i::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -3px;
+  width: 6px;
+  height: 6px;
   border: solid currentColor;
-  border-width: 1px 1px 0 0;
-  transform: translateY(-50%) rotate(45deg);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
 }
-.ending .hint { visibility: hidden }
-article {
-  width: 36vw;
-  font-size: clamp(18px, 1.65vw, 30px);
-  line-height: 1.45;
+@media (max-aspect-ratio: 6/5) {
+  .room { height: min(84%, 192vw); background-size: min(149.25dvh, 310vw) 100% }
+  header p { font-size: 9px }
+  footer { top: min(84%, 192vw); bottom: 0 }
+  footer p { font-size: clamp(23px, 5vw, 38px) }
+  .hint span { display: none }
 }
-h2 { font-size: 2.4em; font-weight: normal; letter-spacing: -.05em }
-article p { margin-top: 1em }
-
-@media (max-aspect-ratio: 1/1) {
-  .room { --unit: min(2.45vw, 1.8svh); --gap: 16vw }
-  .wall { padding-inline: 8vw 12vw }
-  figure:nth-child(n) {
-    width: 84vw;
-    display: grid;
-    justify-items: center;
-  }
-  .frames { width: min(100%, calc(45svh * var(--ratio))) }
-  .triptych .frames { width: 100%; gap: 2vw }
-  article { width: 76vw; font-size: clamp(17px, 2.5svh, 24px) }
-  header { inset-inline: 6vw }
-  header p { font-size: 9px; letter-spacing: .15em }
-  .counter { gap: 6px; font-size: 10px }
-  .counter i { width: 5vw }
+@media (max-width: 520px) {
+  header p { max-width: 10em; text-align: right }
+  article { padding: 4vw; font-size: clamp(14px, 4vw, 19px); line-height: 1.28 }
+  .hint { font-size: 9px; letter-spacing: .12em }
 }
-@media (max-height: 550px) {
+@media (max-height: 560px) {
   header { top: 3vh }
-  h1 { width: 78px }
-  article { width: 60vw; font-size: 14px }
-  h2 { font-size: 1.5em }
-  .wall { padding-right: 20vw }
-  figcaption { font-size: 14px; gap: 5px }
-  figcaption span { display: none }
+  h1 img { width: 74px }
+  header p { font-size: 8px }
+  article { width: min(82vw, 100cqh); font-size: 13px; line-height: 1.25; padding: 2cqh }
+  .hint span { display: none }
 }
-@media (prefers-reduced-motion: reduce), print {
-  .room { position: relative; height: auto; background-color: #ded8ce; background-image: none }
-  figure::before, article::before { display: none }
-  header { position: relative; inset: auto; margin: 5vw }
-  .counter, .floor, .hint { display: none }
-  .wall {
-    position: relative;
-    top: auto;
-    flex-direction: column;
-    width: 100%;
-    height: auto;
-    padding: 10vh 0;
-    gap: 20vh;
-  }
-  figure, article { break-inside: avoid }
-}
-@media (min-aspect-ratio: 1.001/1) and (prefers-reduced-motion: no-preference) {
-  figure:nth-child(3) { margin-right: calc(50vw - 49 * var(--unit)) }
-}
-@media (max-width: 360px) {
-  h1 { width: 78px }
-  header p { font-size: 8px; letter-spacing: .08em }
-  article { font-size: 16px }
-  h2 { font-size: 1.8em }
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation: none !important; transition: none !important }
 }
