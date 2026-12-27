@@ -25,31 +25,46 @@ const works = [
 
 const number = n => String(n).padStart(2, '0')
 
-function Painting({ work, index, active, hanging }) {
+function Painting({ work, index, active }) {
   const [file, title, alt, ...panels] = work
   const [, , w, h] = panels[0]
   const ratio = (w / 300) / (h / 340)
+  const slot = Math.floor(index / 2)
+  const frame = (
+    <div className={panels.length > 1 ? 'triptych' : 'painting'}>
+      {panels.map(([x, y, width, height], i) => (
+        <div className="canvas" key={x}>
+          <img src={`/artworks/${file}.jpg`} alt={i ? '' : alt}
+            fetchPriority={index === 0 ? 'high' : 'auto'}
+            style={{ width: 30000 / width + '%', height: 34000 / height + '%',
+              left: -100 * x / width + '%', top: -100 * y / height + '%' }} />
+        </div>
+      ))}
+    </div>
+  )
   return (
-    <figure className={index === active ? 'on' : hanging ? 'hanging' : 'away'}
-      style={{ '--side': index % 2 ? 1 : -1,
-        '--scale': panels.length > 1 || ratio > 1 ? .215 : .32 }}
-      aria-hidden={active !== index} aria-label={title}>
-      <div className={panels.length > 1 ? 'triptych' : 'painting'} style={{ '--ratio': ratio }}>
-        {panels.map(([x, y, width, height], i) => (
-          <div className="canvas" key={x}>
-            <img src={`/artworks/${file}.jpg`} alt={i ? '' : alt}
-              fetchPriority={index === 0 ? 'high' : Math.abs(index - active) <= 1 ? 'auto' : 'low'}
-              style={{ width: 30000 / width + '%', height: 34000 / height + '%',
-                left: -100 * x / width + '%', top: -100 * y / height + '%' }} />
-          </div>
-        ))}
-      </div>
-    </figure>
+    <div className="work" style={{
+      '--side': index % 2 ? 1 : -1,
+      '--column': slot % 2,
+      '--row': Math.floor(slot / 2),
+      '--compact-column': slot % 3,
+      '--compact-row': Math.floor(slot / 3),
+      '--ratio': ratio,
+    }}>
+      <a className="hanging" href={`#${file}`} aria-label={title}
+        aria-current={index === active ? 'true' : undefined}>
+        {frame}
+      </a>
+      <figure className={index === active ? 'on' : 'away'}
+        aria-hidden={active !== index} aria-label={title}>
+        {frame}
+      </figure>
+    </div>
   )
 }
 
 function App() {
-  const [{ active, wall }, setGallery] = useState({ active: 0, wall: [null, null] })
+  const [active, setActive] = useState(0)
   const ending = active === works.length
 
   useEffect(() => {
@@ -57,15 +72,7 @@ function App() {
     function update() {
       const index = Math.round(window.scrollY / stops[0].getBoundingClientRect().height)
       const next = Math.min(works.length, Math.max(0, index))
-      setGallery(previous => {
-        if (previous.active === next) return previous
-        // Alternate wall positions. Revisiting a canvas lifts it off its hook.
-        const wall = previous.wall.map(id => id === next ? null : id)
-        if (previous.active < works.length) {
-          wall[previous.active % 2] = previous.active
-        }
-        return { active: next, wall }
-      })
+      setActive(next)
     }
     function step(direction) {
       const index = Math.round(window.scrollY / stops[0].getBoundingClientRect().height)
@@ -130,7 +137,7 @@ function App() {
     <main>
       <section className="gallery" aria-label="Exposition">
         <div className="room">
-          {works.map((work, index) => <Painting key={work[0]} hanging={wall.includes(index)} {...{ work, index, active }} />)}
+          {works.map((work, index) => <Painting key={work[0]} {...{ work, index, active }} />)}
           <div className={ending ? 'statement on' : 'statement after'} aria-hidden={!ending}>
             <About />
           </div>
@@ -150,7 +157,7 @@ function App() {
           {!ending && <div className="hint">Défiler <span>pour explorer</span><i /></div>}
         </footer>
       </section>
-      {works.map(([file]) => <div key={file} className="stop" />)}
+      {works.map(([file]) => <div key={file} id={file} className="stop" />)}
       <div className="stop" />
     </main>
   )

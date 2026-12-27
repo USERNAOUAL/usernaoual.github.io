@@ -11,7 +11,7 @@ html { scroll-snap-type: y mandatory }
   position: absolute;
   inset: 0;
   container-type: size;
-  background: #dfc5ab url('/museum.png') center / max(100%, 149vh) 100% no-repeat;
+  background: #dfc5ab url('/museum-wall.png') center / max(110%, 149vh) 100% no-repeat;
 }
 .room::before {
   content: '';
@@ -20,7 +20,7 @@ html { scroll-snap-type: y mandatory }
   background: linear-gradient(#fff6e754, transparent 17% 72%, #f8e6cd94);
 }
 
-/* The support in museum.png is at y=598 on a 941px high photograph. */
+/* The support in museum-wall.png is at y=598 on a 941px high photograph. */
 figure, .statement {
   position: absolute;
   bottom: 36.35%;
@@ -28,23 +28,46 @@ figure, .statement {
   display: flex;
   justify-content: center;
   pointer-events: none;
-  --offset: max(21cqw, 31cqh);
-  --lift: -23cqh;
-  --blur: clamp(5px, 1cqh, 13px);
-  --recede: translate(calc(var(--side) * var(--offset)), calc(50% + var(--lift))) scale(var(--scale));
 }
-.hanging, .away {
-  transform: var(--recede);
-  filter: blur(var(--blur)) saturate(.68) sepia(.24) contrast(.86);
-  opacity: .9;
-  transition: transform 1.05s cubic-bezier(.27,.64,.2,1),
-    filter .8s ease .14s, opacity .65s ease;
+/* Share the wall coordinates with the canvas travelling to the easel. */
+.work {
+  --x: calc(var(--side) * (35cqw - var(--column) * 11cqw));
+  --y: calc(19cqh + var(--row) * 14cqh);
 }
-.hanging { z-index: 1 }
+.hanging {
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 10.6cqw;
+  height: 13.6cqh;
+  -webkit-tap-highlight-color: transparent;
+}
+.hanging > div {
+  width: min(9.6cqw, 11.6cqh * var(--ratio));
+  border: clamp(2px, .42cqh, 6px) ridge #936338;
+  padding: .18cqh;
+  background: #d3a062;
+  outline: 1px solid #623a1e;
+  box-shadow: 1px 3px 4px #40231488, 2px 6px 10px #50301744;
+  filter: blur(clamp(.7px, .17cqh, 2.3px)) saturate(.72) sepia(.16);
+  transition: filter .35s ease, transform .35s ease;
+}
+.hanging .triptych { width: 9.6cqw; gap: .18cqh; padding-top: 1cqh }
+.hanging[aria-current] > div { outline: 2px solid #ffebaf }
+.hanging:focus-visible > div { filter: none; transform: scale(1.09) }
+@media (hover: hover) {
+  .hanging:hover > div { filter: none; transform: scale(1.09) }
+}
 .away {
+  transform: translate(var(--x), calc(50% + var(--y) - 63.65cqh)) scale(.25);
+  filter: blur(5px) saturate(.76);
   opacity: 0;
   visibility: hidden;
-  transition: opacity .38s ease, visibility 0s .38s;
+  transition: transform .95s cubic-bezier(.27,.64,.2,1),
+    filter .7s ease .14s, opacity .28s ease .56s, visibility 0s .95s;
 }
 .after {
   opacity: 0;
@@ -53,18 +76,10 @@ figure, .statement {
 }
 .on {
   z-index: 2;
-  pointer-events: auto;
+  pointer-events: none;
   transform: translate(0, 0) scale(1);
   transition: transform 1s cubic-bezier(.22,.69,.22,1) .13s,
     filter .62s ease .12s, opacity .3s ease .12s;
-}
-figure > div {
-  transition: box-shadow .75s ease, outline-color .75s ease;
-  outline: 1.15cqh solid transparent;
-}
-.hanging > div {
-  outline-color: #8b5a31;
-  box-shadow: 0 0 0 1.7cqh #b88d4c, 1cqh 2.4cqh 2cqh 1.5cqh #35160466;
 }
 .painting, .triptych, article {
   width: min(86cqw, 46cqh * var(--ratio));
@@ -164,17 +179,20 @@ footer p {
   transform: rotate(45deg);
 }
 @media (min-aspect-ratio: 6/5) {
-  .painting, .triptych { max-width: 52cqw }
+  figure > div, article { max-width: 35cqw }
 }
 @media (max-aspect-ratio: 6/5) {
-  figure {
-    --offset: 30cqw;
-    --lift: -47.5cqh;
-    --blur: 5px;
-    --recede: translate(calc(var(--side) * var(--offset)), calc(50% + var(--lift))) scale(.24);
+  .work {
+    --x: calc(var(--side) * (44cqw - var(--compact-column) * 11cqw));
+    --y: calc(13cqh + var(--compact-row) * 7.6cqh);
   }
-  .painting { width: min(86cqw, 41cqh * var(--ratio)) }
-  .triptych { width: min(86cqw, 66cqh) }
+  .hanging { height: 7.6cqh }
+  .hanging > div { width: min(9cqw, 6cqh * var(--ratio)) }
+  .hanging .triptych { width: 9cqw }
+  .painting { width: min(86cqw, 31cqh * var(--ratio)) }
+  .triptych { width: min(86cqw, 52cqh) }
+  .statement { bottom: auto; top: 33% }
+  article { width: min(91cqw, 70cqh); font-size: min(3.2cqw, 2.3cqh); padding: 2.5cqh }
   header { top: 2.5vh }
   .room { height: min(84%, 192vw); background-size: min(149.25dvh, 310vw) 100% }
   header p { font-size: 9px }
@@ -183,15 +201,17 @@ footer p {
   .hint span { display: none }
 }
 @media (max-width: 520px) {
+  h1 img { width: min(24vw, 11cqh) }
   header p { max-width: 10em; text-align: right }
-  article { padding: 4vw; font-size: clamp(14px, 4vw, 19px); line-height: 1.28 }
+  article { padding: 3vw; font-size: clamp(14px, 4vw, 19px); line-height: 1.28 }
   .hint { font-size: 9px; letter-spacing: .12em }
 }
-@media (max-height: 560px) {
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
   header { top: 3vh }
   h1 img { width: 74px }
   header p { font-size: 8px }
-  article { width: min(82vw, 100cqh); font-size: 13px; line-height: 1.25; padding: 2cqh }
+  article { width: 35cqw; font-size: clamp(12px, 2cqw, 15px); line-height: 1.25; padding: 2cqh }
+  .statement { bottom: auto; top: 14% }
   .hint span { display: none }
 }
 @media (prefers-reduced-motion: reduce) {
